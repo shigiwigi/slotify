@@ -1,0 +1,19 @@
+# Local configuration
+.env*
+!.env.example
+.firebaserc
+secrets.h
+*.pem
+*.key
+*serviceAccount*.json
+.firebase/
+
+# Dependencies and generated files
+node_modules/
+dist/
+.pio/
+*.log
+__pycache__/
+.DS_Store
+.vscode/
+*.code-workspace

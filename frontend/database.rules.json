@@ -1,0 +1,82 @@
+{
+  "rules": {
+    ".read": "auth != null && auth.token.slotifyRole === 'admin'",
+    ".write": "auth != null && auth.token.slotifyRole === 'admin'",
+    "slots": {
+      ".read": "auth != null && (auth.token.slotifyRole === 'admin' || auth.token.slotifyRole === 'customer')",
+      "ground": {
+        "$bay": {
+          "occupied": {
+            ".write": "auth != null && auth.token.slotifyRole === 'device'",
+            ".validate": "newData.isBoolean()"
+          }
+        }
+      },
+      "top": {
+        ".read": "auth != null && auth.token.slotifyRole === 'device'",
+        "$bay": {
+          ".write": "auth != null && auth.token.slotifyRole === 'customer' && ($bay === 'R1' || $bay === 'R2' || $bay === 'R3' || $bay === 'R4') && newData.exists() && (newData.child('occupied').val() === data.child('occupied').val() || (!data.child('occupied').exists() && newData.child('occupied').val() === false)) && ((data.child('reserved').val() !== true && data.child('occupied').val() !== true && newData.child('reserved').val() === true && newData.child('ownerUid').val() === auth.uid) || (data.child('reserved').val() === true && data.child('ownerUid').val() === auth.uid && newData.child('reserved').val() === false && !newData.child('ownerUid').exists()))",
+          ".validate": "!newData.child('reserved').exists() || (newData.child('reserved').val() === false && (!newData.child('plate').exists() || newData.child('plate').val() === '') && (!newData.child('rfid').exists() || newData.child('rfid').val() === '')) || (newData.child('reserved').val() === true && newData.hasChildren(['plate', 'rfid', 'reservedAt', 'durationHours']))",
+          "occupied": {
+            ".write": "auth != null && auth.token.slotifyRole === 'device'",
+            ".validate": "newData.isBoolean()"
+          },
+          "reserved": {
+            ".validate": "newData.isBoolean()"
+          },
+          "plate": {
+            ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[A-Z0-9 -]{1,32}$/))"
+          },
+          "rfid": {
+            ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[A-F0-9 ]{8,29}$/))"
+          },
+          "reservedAt": {
+            ".validate": "newData.isNumber() && newData.val() >= 0"
+          },
+          "durationHours": {
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 24"
+          },
+          "ownerUid": {
+            ".validate": "newData.isString()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "gates": {
+      ".read": "auth != null && (auth.token.slotifyRole === 'admin' || auth.token.slotifyRole === 'customer')",
+      "$gate": {
+        ".write": "auth != null && auth.token.slotifyRole === 'device' && ($gate === 'entry' || $gate === 'exit' || $gate === 'reserved')"
+      }
+    },
+    "control": {
+      ".read": "(auth != null && (auth.token.slotifyRole === 'admin' || auth.token.slotifyRole === 'customer')) || (auth != null && auth.token.slotifyRole === 'device')",
+      "buzzer": {
+        ".write": "auth != null && auth.token.slotifyRole === 'device' && newData.val() === false"
+      },
+      "buzzerMode": {
+        ".write": "auth != null && auth.token.slotifyRole === 'device' && newData.val() === 'OFF'"
+      }
+    },
+    "rfid": {
+      ".read": "auth != null && (auth.token.slotifyRole === 'admin' || auth.token.slotifyRole === 'customer')",
+      ".write": "auth != null && auth.token.slotifyRole === 'device'"
+    },
+    "alerts": {
+      "buzzer": {
+        ".write": "auth != null && auth.token.slotifyRole === 'device'"
+      }
+    },
+    "commands": {
+      ".read": "auth != null && auth.token.slotifyRole === 'device'",
+      "buzzerTrigger": {
+        ".write": "auth != null && auth.token.slotifyRole === 'device' && newData.val() === false"
+      },
+      "gateTrigger": {
+        ".write": "auth != null && auth.token.slotifyRole === 'device' && !newData.exists()"
+      }
+    }
+  }
+}
